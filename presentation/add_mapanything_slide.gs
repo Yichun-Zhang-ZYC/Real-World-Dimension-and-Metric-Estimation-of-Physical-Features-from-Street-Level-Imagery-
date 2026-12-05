@@ -93,7 +93,7 @@ function build(sl) {
   text(sl, 50, 182, 310, 30, 'DINOv2 encoder → multi-view transformer', { font: HF, size: 12, bold: true, color: C.ink });
   arrow(218);
   box(238, 62, 'FACTORED OUTPUT', C.maroon);
-  ['ray per pixel', 'depth on ray', 'camera pose', 'scale m'].forEach(function (t, i) {
+  ['ray per pixel', 'ray depth', 'pose', 'scale m'].forEach(function (t, i) {
     pill(sl, 50 + i * 78, 266, 72, 24, t, i === 3 ? C.maroon : '#E0E3E7', i === 3 ? C.white : C.ink, 8.5);
   });
   rect(sl, 38, 314, 330, 40, C.ink, SlidesApp.ShapeType.ROUND_RECTANGLE);
@@ -102,9 +102,9 @@ function build(sl) {
   // right: real output on one of our bridges
   rect(sl, 384, 80, 298, 274, C.ink, SlidesApp.ShapeType.ROUND_RECTANGLE);
   var im = sl.insertImage(BASE + 'presentation/assets/mapanything_pointcloud.png');
-  var w = 282, h = w * im.getHeight() / im.getWidth();
-  if (h > 210) { h = 210; w = h * im.getWidth() / im.getHeight(); }
-  im.setWidth(w * S).setHeight(h * S).setLeft((384 + (298 - w) / 2) * S).setTop(96 * S);
+  var w = 250, h = w * im.getHeight() / im.getWidth();
+  if (h > 190) { h = 190; w = h * im.getWidth() / im.getHeight(); }
+  im.setWidth(w * S).setHeight(h * S).setLeft((384 + (298 - w) / 2) * S).setTop(112 * S);
   text(sl, 396, 312, 276, 36, 'MapAnything output for one of our bridges. Grey: bridge · light: road · yellow: measured underside', { size: 9, color: '#C9CDD2', ls: 105 });
   footer(sl, 3);
   sl.getNotesPage().getSpeakerNotesShape().getText().setText(
