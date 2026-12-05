@@ -110,5 +110,5 @@ function build(sl) {
   sl.getNotesPage().getSpeakerNotesShape().getText().setText(
     "MapAnything takes one or more images, plus optional camera intrinsics, poses and depth, and sends them through a DINOv2 encoder and a multi-view transformer. " +
     "Instead of predicting 3D points directly, it outputs four factors: a ray for every pixel, the depth along that ray, the camera pose, and one metric scale factor. " +
-    "Multiplying them together gives a 3D scene in real metres, even from a single photo, like this reconstruction of one of our bridges, where the yellow points are the underside we measure.");
+    "Multiplying them together gives 3D points in real metres, even from a single photo, like this reconstruction of one of our bridges, where the yellow points are the underside we measure.");
 }
