@@ -78,47 +78,37 @@ function build(sl) {
   text(sl, 38, 18, 560, 50, TITLE, { font: HF, size: 20, bold: true, color: C.ink, valign: 'MIDDLE' });
   pill(sl, 620, 28, 76, 22, 'KELY', C.maroon);
 
-  // left: the model, top to bottom
-  var rows = [
-    ['Inputs', '1 to N street images; intrinsics, poses or depth are optional', C.ink],
-    ['Encoder', 'DINOv2 ViT-L turns each image into patch features', C.blue],
-    ['Multi-view transformer', '24 layers alternate within-view and across-view attention, plus a scale token', C.blue],
-    ['Factored outputs', '', C.maroon]];
-  rows.forEach(function (r, i) {
-    var y = 78 + i * 46;
-    dot(sl, 38, y + 2, i + 1, r[2]);
-    text(sl, 64, y - 2, 300, 18, r[0], { font: HF, size: 11, bold: true, color: C.ink });
-    if (r[1]) text(sl, 64, y + 15, 302, 28, r[1], { size: 9.5, color: C.text, ls: 105 });
-  });
+  // left: input -> model -> output
+  var box = function (y, h, label, color) {
+    rect(sl, 38, y, 330, h, C.card, SlidesApp.ShapeType.ROUND_RECTANGLE);
+    rect(sl, 38, y, 4, h, color);
+    text(sl, 50, y + 6, 120, 16, label, { font: HF, size: 8.5, bold: true, color: color });
+  };
+  var arrow = function (y) { text(sl, 38, y, 330, 18, '↓', { font: HF, size: 14, bold: true, color: C.mute, align: 'CENTER', valign: 'MIDDLE' }); };
+  box(80, 62, 'INPUT', C.ink);
+  text(sl, 50, 98, 310, 20, 'One or more images', { font: HF, size: 13, bold: true, color: C.ink });
+  text(sl, 50, 118, 310, 20, 'Optional: camera intrinsics · poses · depth', { size: 10.5, color: C.text });
+  arrow(144);
+  box(164, 52, 'MODEL', C.blue);
+  text(sl, 50, 182, 310, 30, 'DINOv2 encoder → multi-view transformer', { font: HF, size: 12, bold: true, color: C.ink });
+  arrow(218);
+  box(238, 62, 'FACTORED OUTPUT', C.maroon);
   ['ray per pixel', 'depth on ray', 'camera pose', 'scale m'].forEach(function (t, i) {
-    pill(sl, 64 + i * 76, 233, 70, 20, t, i === 3 ? C.maroon : '#E4E6EA', i === 3 ? C.white : C.ink, 8);
+    pill(sl, 50 + i * 78, 266, 72, 24, t, i === 3 ? C.maroon : '#E0E3E7', i === 3 ? C.white : C.ink, 8.5);
   });
-  rect(sl, 38, 264, 330, 34, C.ink, SlidesApp.ShapeType.ROUND_RECTANGLE);
-  text(sl, 48, 266, 310, 30, '3D point (m) = m × pose ( ray × depth )', { font: HF, size: 12, bold: true, color: C.yellow, align: 'CENTER', valign: 'MIDDLE' });
+  rect(sl, 38, 314, 330, 40, C.ink, SlidesApp.ShapeType.ROUND_RECTANGLE);
+  text(sl, 48, 316, 310, 36, '3D point (m) = m × pose ( ray × depth )', { font: HF, size: 12.5, bold: true, color: C.yellow, align: 'CENTER', valign: 'MIDDLE' });
 
   // right: real output on one of our bridges
-  rect(sl, 384, 78, 298, 220, C.ink, SlidesApp.ShapeType.ROUND_RECTANGLE);
+  rect(sl, 384, 80, 298, 274, C.ink, SlidesApp.ShapeType.ROUND_RECTANGLE);
   var im = sl.insertImage(BASE + 'presentation/assets/mapanything_pointcloud.png');
   var w = 282, h = w * im.getHeight() / im.getWidth();
-  if (h > 170) { h = 170; w = h * im.getWidth() / im.getHeight(); }
-  im.setWidth(w * S).setHeight(h * S).setLeft((384 + (298 - w) / 2) * S).setTop(86 * S);
-  text(sl, 394, 262, 280, 32, 'MapAnything output for one benchmark bridge (NBI 4.80 m). Grey: bridge · light: road · yellow: measured underside', { size: 8.5, color: '#C9CDD2', ls: 105 });
-
-  // bottom: how it was trained
-  var t = [['13 training datasets', 'incl. Mapillary Planet-Scale Depth, the same source as our photos'],
-    ['Random input dropout', 'optional inputs shown or hidden → one model, 12+ tasks'],
-    ['Scale learned separately', 'geometry up to scale in log space; scale token learns metres']];
-  t.forEach(function (r, i) {
-    var x = 38 + i * 218;
-    rect(sl, x, 308, 208, 56, C.card, SlidesApp.ShapeType.ROUND_RECTANGLE);
-    text(sl, x + 10, 311, 190, 18, r[0], { font: HF, size: 9.5, bold: true, color: C.maroon });
-    text(sl, x + 10, 328, 192, 34, r[1], { size: 8.5, color: C.text, ls: 105 });
-  });
+  if (h > 210) { h = 210; w = h * im.getWidth() / im.getHeight(); }
+  im.setWidth(w * S).setHeight(h * S).setLeft((384 + (298 - w) / 2) * S).setTop(96 * S);
+  text(sl, 396, 312, 276, 36, 'MapAnything output for one of our bridges. Grey: bridge · light: road · yellow: measured underside', { size: 9, color: '#C9CDD2', ls: 105 });
   footer(sl, 3);
   sl.getNotesPage().getSpeakerNotesShape().getText().setText(
-    "Before the results, a quick look at how MapAnything works. It is a feed-forward transformer from Meta and Carnegie Mellon: one pass, no optimisation loop.\n\n" +
-    "It takes one or more images, and optionally camera intrinsics, poses or depth. Each image goes through a DINOv2 ViT-L encoder that turns it into patch features. A 24-layer transformer then alternates attention within each image and across images, and a learnable scale token gathers information about absolute size.\n\n" +
-    "The key idea is a factored output. Instead of predicting 3D points directly, it predicts a ray direction for every pixel, the depth along that ray, the camera pose, and one metric scale factor. Multiplying them out gives 3D points in metres. That is why it works from a single photo and, unlike VGGT, needs no GPS to set the scale.\n\n" +
-    "Training: up to 13 datasets, including Mapillary's planet-scale depth data, the same source as our photos. Optional inputs are randomly shown or hidden during training, so one model handles more than twelve reconstruction tasks. Geometry is learned up to scale in log space, and the metric scale is learned separately.\n\n" +
-    "On the right is its real output for one of our benchmark bridges: grey is the bridge, the light surface is the road, and the yellow points are the underside we measure.");
+    "MapAnything takes one or more images, plus optional camera intrinsics, poses and depth, and sends them through a DINOv2 encoder and a multi-view transformer. " +
+    "Instead of predicting 3D points directly, it outputs four factors: a ray for every pixel, the depth along that ray, the camera pose, and one metric scale factor. " +
+    "Multiplying them together gives a 3D scene in real metres, even from a single photo, like this reconstruction of one of our bridges, where the yellow points are the underside we measure.");
 }
